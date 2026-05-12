@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MacBench — macOS system info, disk write benchmark, network speedtest (Homebrew speedtest-cli)
+# MacBench - macOS system info, disk write benchmark, network speedtest (Homebrew speedtest-cli)
 set -euo pipefail
 
 readonly VERSION="v2026-05-12"
@@ -24,7 +24,7 @@ next() {
 
 section_plain() {
   printf '\n'
-  printf ' %b\n' "$(_green "── $1 ──")"
+  printf ' %b\n' "$(_green "-- $1 --")"
   printf '\n'
 }
 
@@ -35,14 +35,22 @@ _row() {
 
 die() { _red "$*\n" >&2; exit 1; }
 
+_yellow_stderr() { printf '\033[0;31;33m%b\033[0m' "$1" >&2; }
+
 require_darwin() {
   [[ "$(uname -s)" == "Darwin" ]] || die "This script requires macOS (Darwin)."
 }
 
 require_brew() {
-  if ! command -v brew &>/dev/null; then
-    die "Homebrew is not installed. Install from https://brew.sh then re-run MacBench."
+  if command -v brew &>/dev/null; then
+    return 0
   fi
+  printf '\n' >&2
+  _yellow_stderr "Warning: Homebrew is not installed.\n\n"
+  _yellow_stderr "MacBench needs Homebrew to install speedtest-cli. Install Homebrew from the official site, then run this script again.\n\n"
+  _yellow_stderr "  Official site:  https://brew.sh\n"
+  _yellow_stderr "  Documentation: https://docs.brew.sh/Installation\n\n"
+  die "Homebrew is required. Exiting."
 }
 
 ensure_speedtest_cli() {
@@ -80,7 +88,7 @@ aes_status_plain() {
   elif [[ "$(uname -m)" == "arm64" ]]; then
     printf '%b' '\xe2\x9c\x93 Hardware (ARM64)'
   else
-    printf '%s' '—'
+    printf '%s' 'n/a'
   fi
 }
 
@@ -236,7 +244,7 @@ io_benchmark() {
   local i sum=0 n=3 size_mb=${MACBENCH_IO_MB:-256}
   local ord
   section_plain "I/O Speed"
-  _row "dd (info)" "$(_yellow "${size_mb} MB × ${n} runs → /tmp")"
+  _row "dd (info)" "$(_yellow "${size_mb} MB x ${n} runs -> /tmp")"
   printf '\n'
   for i in 1 2 3; do
     case $i in
@@ -307,7 +315,7 @@ network_table() {
 print_header() {
   printf '\n'
   printf ' %b\n' "$(_green 'MacBench')"
-  printf ' %b\n' "$(_dim 'macOS · system benchmark')"
+  printf ' %b\n' "$(_dim 'macOS - system benchmark')"
   printf '\n'
   printf ' %b  %b %b %b\n' "$(_dim 'Created by')" "$(_green 'Bora')" "$(_green 'Ata')" "$(_green 'Turkoglu')"
   printf '\n'
@@ -356,7 +364,7 @@ print_system_info() {
   aes_p=$(aes_status_plain)
   if [[ "$aes_p" == *Enabled* ]] || [[ "$aes_p" == *ARM64* ]]; then
     _row "AES / crypto" "$(_green "$aes_p")"
-  elif [[ "$aes_p" == '—' ]]; then
+  elif [[ "$aes_p" == 'n/a' ]]; then
     _row "AES / crypto" "$(_yellow "$aes_p")"
   else
     _row "AES / crypto" "$(_red "$aes_p")"
@@ -384,11 +392,11 @@ print_system_info() {
   r_total=$(ram_sizes_plain | sed -n '1p')
   r_used=$(ram_sizes_plain | sed -n '2p')
   if [[ -n "$r_total" && "$r_total" != "n/a" && -n "$r_used" ]]; then
-    _row "Total RAM" "$(_yellow "${r_total} GB") $(_blue "(≈${r_used} GB in use*)")"
+    _row "Total RAM" "$(_yellow "${r_total} GB") $(_blue "(~${r_used} GB in use*)")"
   else
     _row "Total RAM" "$(_blue "n/a")"
   fi
-  _row "Note (RAM)" "$(_yellow 'in use ≈ wired+active+compressed; approximate.')"
+  _row "Note (RAM)" "$(_yellow '~in use: wired+active+compressed pages; approximate.')"
 
   _row "System uptime" "$(_blue "$(uptime_pretty)")"
   _row "Load average" "$(_blue "$(load_avg)")"
