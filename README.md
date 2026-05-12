@@ -2,6 +2,8 @@
 
 A small macOS terminal benchmark and system summary script, inspired by the colorful output style of [Teddysun’s bench.sh](https://github.com/teddysun/across/blob/master/bench.sh). It prints CPU, memory, disk usage, network latency/speed (via `speedtest-cli`), and a sequential disk write test (`dd`).
 
+![MacBench terminal output: system info, I/O speed, and network speedtest](docs/macbench-screenshot.png)
+
 **Requirements**
 
 - macOS (Darwin)
