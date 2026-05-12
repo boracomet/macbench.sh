@@ -1,27 +1,27 @@
 # MacBench
 
-macOS için terminalden çalışan küçük bir benchmark ve sistem özeti scripti. [Teddysun bench.sh](https://github.com/teddysun/across/blob/master/bench.sh) tarzında renkli çıktı verir; CPU, bellek, disk, ağ gecikmesi / hızı ve diske sıralı yazma (dd) testini gösterir.
+A small macOS terminal benchmark and system summary script, inspired by the colorful output style of [Teddysun’s bench.sh](https://github.com/teddysun/across/blob/master/bench.sh). It prints CPU, memory, disk usage, network latency/speed (via `speedtest-cli`), and a sequential disk write test (`dd`).
 
-**Gereksinimler**
+**Requirements**
 
 - macOS (Darwin)
-- [Homebrew](https://brew.sh) — `speedtest-cli` kurulumu için kullanılır
+- [Homebrew](https://brew.sh) — used to install `speedtest-cli` if missing
 
-## Hızlı kullanım (tek satır)
+## One-liner
 
-Scripti doğrudan indirip çalıştırmak için:
+Run straight from GitHub:
 
 ```bash
 curl -Lso- https://raw.githubusercontent.com/boracomet/macbench.sh/main/macbench.sh | bash
 ```
 
-`curl` bayrakları:
+`curl` flags:
 
-- `-L` — yönlendirmeleri takip et
-- `-s` — ilerleme çıktısını gizle (sessiz)
-- `-o-` — dosyayı standart çıktıya yaz (pipe ile `bash`’e vermek için)
+- `-L` — follow redirects
+- `-s` — silent (no progress meter)
+- `-o-` — write the downloaded script to stdout so it can be piped to `bash`
 
-## Yerel kopya ile çalıştırma
+## Clone and run locally
 
 ```bash
 git clone https://github.com/boracomet/macbench.sh.git
@@ -30,20 +30,18 @@ chmod +x macbench.sh
 ./macbench.sh
 ```
 
-## İsteğe bağlı ortam değişkeni
+## Optional: `MACBENCH_IO_MB`
 
-Disk I/O testinin her turda yazdığı veri miktarını MB cinsinden sınırlamak için:
+Control how many megabytes each `dd` pass writes (default `256` MB × 3 rounds; files live under `/tmp`):
 
 ```bash
 export MACBENCH_IO_MB=128
 curl -Lso- https://raw.githubusercontent.com/boracomet/macbench.sh/main/macbench.sh | bash
 ```
 
-Varsayılan `256` MB × 3 tur (geçici dosya `/tmp` altında).
+## Security note
 
-## Güvenlik notu
-
-`curl … | bash` her zaman uzaktan gelen kodu çalıştırır. Yalnızca güvendiğiniz kaynak ve sabit bir commit/etiket için raw URL kullanmanız önerilir. İsterseniz önce dosyayı indirip inceleyebilirsiniz:
+`curl … | bash` executes remote code. Prefer sources you trust, or pin a specific commit/tag in the raw URL. To inspect first:
 
 ```bash
 curl -Ls -o macbench.sh https://raw.githubusercontent.com/boracomet/macbench.sh/main/macbench.sh
@@ -51,7 +49,7 @@ less macbench.sh
 bash macbench.sh
 ```
 
-## Proje
+## Repo
 
-- Depo: [github.com/boracomet/macbench.sh](https://github.com/boracomet/macbench.sh)
-- Oluşturan: Bora Ata Turkoglu
+- **Repository:** [github.com/boracomet/macbench.sh](https://github.com/boracomet/macbench.sh)
+- **Author:** Bora Ata Turkoglu
